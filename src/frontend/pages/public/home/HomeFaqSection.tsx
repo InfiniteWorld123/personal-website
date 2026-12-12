@@ -42,7 +42,8 @@ export function HomeFaqSection({ copy }: { copy: FaqCopy }) {
   )
 }
 
-function HomeFaqItem({ item }: { item: FaqCopy['groups'][number]['items'][number] }) {
+/** One question that opens to its answer; shared with the one-page landing's questions. */
+export function HomeFaqItem({ item }: { item: { question: string; answer: string } }) {
   const [open, setOpen] = useState(false)
   const answerId = useId()
   return (

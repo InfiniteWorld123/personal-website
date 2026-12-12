@@ -1,5 +1,6 @@
 import { industriesDe } from './industries.de'
 import type { SiteContent } from './types'
+import { landingEn } from './landing.en'
 
 export const en: SiteContent = {
   // German until the owner translates it in the Dashboard; the pages stay noindex until then.
@@ -35,6 +36,7 @@ export const en: SiteContent = {
     },
   },
 
+  landing: landingEn,
   home: {
     meta: {
       title: 'Yaman Warda · Web and software developer from Erfurt',

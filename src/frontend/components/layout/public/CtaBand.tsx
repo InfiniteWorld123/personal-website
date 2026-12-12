@@ -46,7 +46,8 @@ export function CtaBand({
             size="lg"
             className="rounded-full bg-primary px-7 text-primary-foreground"
           >
-            <Link to={to} params={{ lang: language }}>
+            {/* Contact is a section of the home page now (`docs/v2/landing.md`). */}
+            <Link to={to === '/$lang/contact' ? '/$lang' : to} params={{ lang: language }} hash={to === '/$lang/contact' ? 'kontakt' : undefined}>
               {button}
               <ArrowRight className="btn-arrow rtl:-scale-x-100" />
             </Link>

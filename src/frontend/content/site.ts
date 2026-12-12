@@ -49,9 +49,9 @@ export const site = {
 export const serviceOrder: ServiceSlug[] = ['software', 'websites', 'shopify']
 
 export const servicePrices: Record<ServiceSlug, number | null> = {
-  // The cheapest website package (11 Oct 2026).
-  websites: 999,
-  shopify: 2490,
+  // A website from 1.000 €; everything else on request (`docs/v2/landing.md`, 12 Dec 2026).
+  websites: 1000,
+  shopify: null,
   // Priced to the project: no starting price is published.
   software: null,
 }

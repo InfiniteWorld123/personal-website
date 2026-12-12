@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { ArrowRight, CalendarDays, Menu } from 'lucide-react'
+import { ArrowRight, CalendarDays, Menu, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '#/frontend/components/ui/button'
 import { Separator } from '#/frontend/components/ui/separator'
@@ -13,7 +13,7 @@ import {
   SheetTitle,
 } from '#/frontend/components/ui/sheet'
 import type { ShellCopy } from '#/frontend/content/types'
-import { getSite } from '#/frontend/content'
+import { getContent, getSite } from '#/frontend/content'
 import { site } from '#/frontend/content/site'
 import { getBookingEntryCopy } from '#/frontend/features/booking/booking-entry-copy'
 import { useLanguage } from '#/frontend/i18n/language-provider'
@@ -27,6 +27,8 @@ import { ThemeToggle } from './ThemeToggle'
 export function SiteHeader({ copy }: { copy: ShellCopy }) {
   const { language, isRtl } = useLanguage()
   const entry = getBookingEntryCopy(language)
+  // The menu jumps to the sections of the one-page landing (`docs/v2/landing.md`).
+  const landing = getContent(language).landing
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const scrolled = useScrolled()
@@ -72,11 +74,13 @@ export function SiteHeader({ copy }: { copy: ShellCopy }) {
             className="nav-capsule mx-auto hidden shrink-0 items-center gap-0.5 rounded-full border border-border/60 bg-muted/45 p-1 shadow-sm xl:flex"
           >
             <span className="nav-indicator" aria-hidden="true" />
-            {copy.nav.map((item) => (
+            {landing.nav.map((item) => (
               <Link
-                key={item.to}
-                to={item.to}
+                key={item.hash}
+                to="/$lang"
                 params={{ lang: language }}
+                hash={item.hash}
+                activeOptions={{ includeHash: true }}
                 className="btn-glow-nav rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-foreground/64 hover:bg-card/70 hover:text-primary"
                 activeProps={{
                   className: 'btn-glow-nav rounded-full px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-primary',
@@ -94,9 +98,9 @@ export function SiteHeader({ copy }: { copy: ShellCopy }) {
               asChild
               className="hidden h-10 rounded-full bg-primary px-5 text-primary-foreground md:inline-flex"
             >
-              <Link to="/$lang/booking" params={{ lang: language }}>
-                <CalendarDays className="size-4" />
-                {copy.cta}
+              <Link to="/$lang" params={{ lang: language }} hash="kontakt">
+                <MessageCircle className="size-4" />
+                {landing.hero.write}
                 <ArrowRight className="btn-arrow rtl:-scale-x-100" />
               </Link>
             </Button>
@@ -119,15 +123,32 @@ export function SiteHeader({ copy }: { copy: ShellCopy }) {
             <SheetDescription>{copy.menu.navigation}</SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-1 px-4 pb-4">
-            {copy.nav.map((item) => (
+            {landing.nav.map((item) => (
+              <SheetClose key={item.hash} asChild>
+                <Link
+                  to="/$lang"
+                  params={{ lang: language }}
+                  hash={item.hash}
+                  activeOptions={{ includeHash: true }}
+                  className="btn-glow-nav rounded-2xl px-4 py-3 text-sm font-semibold text-foreground/80 hover:bg-primary/6 hover:text-primary"
+                  activeProps={{
+                    className: 'btn-glow-nav rounded-2xl bg-primary/8 px-4 py-3 text-sm font-semibold text-primary',
+                  }}
+                >
+                  {item.label}
+                </Link>
+              </SheetClose>
+            ))}
+            {/* Blog and Work keep their own pages; on a phone the menu is the way there. */}
+            {([
+              { to: '/$lang/blog', label: landing.footer.blog },
+              { to: '/$lang/work', label: landing.footer.work },
+            ] as const).map((item) => (
               <SheetClose key={item.to} asChild>
                 <Link
                   to={item.to}
                   params={{ lang: language }}
                   className="btn-glow-nav rounded-2xl px-4 py-3 text-sm font-semibold text-foreground/80 hover:bg-primary/6 hover:text-primary"
-                  activeProps={{
-                    className: 'btn-glow-nav rounded-2xl bg-primary/8 px-4 py-3 text-sm font-semibold text-primary',
-                  }}
                 >
                   {item.label}
                 </Link>
@@ -149,8 +170,8 @@ export function SiteHeader({ copy }: { copy: ShellCopy }) {
             </SheetClose>
             <SheetClose asChild>
               <Button asChild variant="outline" className="w-full rounded-full">
-                <Link to="/$lang/contact" params={{ lang: language }}>
-                  {entry.write}
+                <Link to="/$lang" params={{ lang: language }} hash="kontakt">
+                  {landing.hero.write}
                 </Link>
               </Button>
             </SheetClose>

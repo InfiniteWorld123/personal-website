@@ -1,15 +1,17 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, CalendarDays, Github, MapPin } from 'lucide-react'
+import { ArrowRight, CalendarDays, Languages, MessageCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
+import { linkName } from '#/backend2/contracts/content.contract'
 import { Container } from '#/frontend/components/layout/public/Container'
 import { PortraitBlob } from '#/frontend/components/layout/public/PortraitBlob'
+import { SocialIcon } from '#/frontend/components/SocialIcon'
 import { Badge } from '#/frontend/components/ui/badge'
 import { Button } from '#/frontend/components/ui/button'
-import { getContent, getSite, serviceOrder, site } from '#/frontend/content'
+import { getSite, site } from '#/frontend/content'
 import { NextSlotLine } from '#/frontend/features/booking/NextSlotLine'
 import { getBookingEntryCopy } from '#/frontend/features/booking/booking-entry-copy'
-import type { HomeCopy } from '#/frontend/content/types'
+import type { LandingCopy } from '#/frontend/content/types'
 import { usePrefersReducedMotion } from '#/frontend/hooks/use-prefers-reduced-motion'
 import { useLanguage } from '#/frontend/i18n/language-provider'
 import { cn } from '#/frontend/lib/utils'
@@ -24,12 +26,17 @@ import { cn } from '#/frontend/lib/utils'
  * The entrance is one sequence, not eight separate fades: the small lines
  * arrive first, the display line rises from behind its own edge, the portrait
  * settles last. Order comes from `--hero-i`; the CSS owns the timing.
+ *
+ * On the one-page landing (`docs/v2/landing.md`) the first door is writing a
+ * message, the second WhatsApp when the owner has saved a WhatsApp link and a
+ * call otherwise. There is deliberately no phone button.
  */
-export function HeroSection({ copy }: { copy: HomeCopy['hero'] }) {
+export function HeroSection({ copy, build }: { copy: LandingCopy['hero']; build: LandingCopy['build']['items'] }) {
   const { language, isRtl } = useLanguage()
-  const { services, shell } = getContent(language)
   const facts = getSite()
   const entry = getBookingEntryCopy(language)
+  const whatsapp = facts.links.find((link) => link.platform === 'whatsapp')
+  const profiles = facts.links.filter((link) => link.platform !== 'whatsapp')
 
   const item = (index: number) => ({ 'data-hero-item': '', style: { '--hero-i': index } as CSSProperties })
 
@@ -39,8 +46,8 @@ export function HeroSection({ copy }: { copy: HomeCopy['hero'] }) {
         <div className="hero-layout">
           <div className="hero-content">
             <Badge {...item(0)} className="hero-chip rounded-full px-3 py-1 text-[0.76rem]">
-              <MapPin className="size-3.5" />
-              {shell.footer.location}
+              <Languages className="size-3.5" />
+              {copy.chip}
             </Badge>
 
             <p {...item(1)} className="mt-7 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
@@ -96,24 +103,30 @@ export function HeroSection({ copy }: { copy: HomeCopy['hero'] }) {
               {copy.sub}
             </p>
 
-            {/* Two doors, not one: the filled button leads, and the outlined
-                one catches everybody who is not ready to put a call in their
-                calendar yet. The line under them is what makes the first one
-                credible — a time that is actually free. */}
             <div {...item(9)} className="mt-9 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-full px-7">
-                <Link to="/$lang/booking" params={{ lang: language }}>
-                  <CalendarDays className="size-4" />
-                  {copy.cta}
+                <a href="#kontakt">
+                  <MessageCircle className="size-4" />
+                  {copy.write}
                   <ArrowRight className="btn-arrow rtl:-scale-x-100" />
-                </Link>
+                </a>
               </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-full px-7">
-                <Link to="/$lang/contact" params={{ lang: language }}>
-                  {copy.secondary}
-                  <ArrowRight className="btn-arrow rtl:-scale-x-100" />
-                </Link>
-              </Button>
+              {whatsapp ? (
+                <Button asChild size="lg" variant="outline" className="rounded-full px-7">
+                  <a href={whatsapp.url} target="_blank" rel="noreferrer">
+                    <SocialIcon platform="whatsapp" className="size-4" />
+                    {copy.whatsapp}
+                  </a>
+                </Button>
+              ) : (
+                <Button asChild size="lg" variant="outline" className="rounded-full px-7">
+                  <Link to="/$lang/booking" params={{ lang: language }}>
+                    <CalendarDays className="size-4" />
+                    {copy.book}
+                    <ArrowRight className="btn-arrow rtl:-scale-x-100" />
+                  </Link>
+                </Button>
+              )}
             </div>
 
             <div {...item(10)}>
@@ -122,18 +135,19 @@ export function HeroSection({ copy }: { copy: HomeCopy['hero'] }) {
             </div>
 
             <div {...item(11)} className="mt-8 flex flex-wrap items-center gap-3">
-              {facts.github ? (
+              {profiles.map((link) => (
                 <Button
+                  key={link.url}
                   asChild
                   variant="ghost"
                   size="icon"
                   className="btn-glow-icon rounded-full border border-border/60 bg-card text-foreground/70 hover:text-primary"
                 >
-                  <a href={facts.github} target="_blank" rel="noreferrer" aria-label="GitHub">
-                    <Github />
+                  <a href={link.url} target="_blank" rel="me noreferrer" aria-label={linkName(link)}>
+                    <SocialIcon platform={link.platform} />
                   </a>
                 </Button>
-              ) : null}
+              ))}
               <a
                 href={`mailto:${facts.email}`}
                 dir="ltr"
@@ -143,19 +157,17 @@ export function HeroSection({ copy }: { copy: HomeCopy['hero'] }) {
               </a>
             </div>
 
-            {/* The three service lines as pills, each a shortcut into its detail. */}
+            {/* The three kinds of work as pills, each a jump to its card below. */}
             <div {...item(12)} className="mt-7 flex flex-wrap gap-2">
-              {serviceOrder.map((slug) => (
-                <Link
-                  key={slug}
-                  to="/$lang/services"
-                  params={{ lang: language }}
-                  hash={slug}
+              {build.map((entry) => (
+                <a
+                  key={entry.name}
+                  href="#leistungen"
                   className="skill-pill inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-3.5 py-1.5 text-[0.76rem] font-semibold text-foreground/62 hover:border-primary/30 hover:text-primary"
                 >
                   <span className="size-1.5 rounded-full bg-primary/70" aria-hidden="true" />
-                  {services.items[slug].name}
-                </Link>
+                  {entry.name}
+                </a>
               ))}
             </div>
           </div>
@@ -163,8 +175,6 @@ export function HeroSection({ copy }: { copy: HomeCopy['hero'] }) {
           <div className="hero-portrait-stage">
             <div className="hero-portrait-frame">
               <PortraitBlob alt={site.name} />
-              {/* Only ever rendered while the sentence is true; the copy is a
-                  content key so it can be emptied without a deploy. */}
               {copy.availability ? (
                 <span className="hero-availability">
                   <span className="status-dot is-live" aria-hidden="true" />

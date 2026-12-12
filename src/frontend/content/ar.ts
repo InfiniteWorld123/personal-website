@@ -1,5 +1,6 @@
 import { industriesDe } from './industries.de'
 import type { SiteContent } from './types'
+import { landingAr } from './landing.ar'
 
 export const ar: SiteContent = {
   // German until the owner translates it in the Dashboard; the pages stay noindex until then.
@@ -35,6 +36,7 @@ export const ar: SiteContent = {
     },
   },
 
+  landing: landingAr,
   home: {
     meta: {
       title: 'يمان وردة · مطوّر ويب وبرمجيات من إرفورت',

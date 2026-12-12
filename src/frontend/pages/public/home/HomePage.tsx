@@ -1,58 +1,45 @@
-import { CtaBand } from '#/frontend/components/layout/public/CtaBand'
 import { BookingBand } from '#/frontend/features/booking/BookingBand'
 import { getContent } from '#/frontend/content'
 import type { ProjectEntry } from '#/frontend/features/work/project-list'
-import { HomeServicesV2, homeServicesView } from '#/frontend/features/services-public/HomeServicesV2'
-import type { HomeServicesData } from '#/frontend/features/services-public/server/services-source'
 import type { PublicPostSummary } from '#/shared/types/post.types'
 import { useLanguage } from '#/frontend/i18n/language-provider'
 import { BlogSection } from './BlogSection'
+import { BuildSection } from './BuildSection'
+import { ContactSection } from './ContactSection'
 import { HeroSection } from './HeroSection'
-import { HomeFaqSection } from './HomeFaqSection'
+import { HonestBand } from './HonestBand'
+import { LandingFaqSection } from './LandingFaqSection'
+import { PriceSection } from './PriceSection'
 import { ProcessSection } from './ProcessSection'
 import { WorkSection } from './WorkSection'
 
 /**
- * Section order follows `docs/content-decisions.md` C6 and C16: person and
- * offer, the three service lines, proof, how the work runs, the common
- * questions, then the call to action.
- * The story illustration, fit section, and about teaser are not part of the
- * landing page; their content and components stay for their own pages.
- * The writing section sits after the process and disappears when nothing is
- * published, so the page never advertises an empty blog.
- * The booking band follows the process for the same reason the closing call
- * to action ends the page: asking for a call before the visitor has seen how
- * the work runs is asking twice in one screen.
+ * The one-page landing (`docs/v2/landing.md`, approved 12 Dec 2026): the whole
+ * site on one page, in this order — who he is, the honest line, what he
+ * builds, real work, the one price, how it runs, a call, the questions, the
+ * writing, and the form. Blog and Work keep their own pages behind it.
+ *
+ * Everything reads `landing`, not `home`: the Dashboard holds published
+ * overrides on the old `home.*` keys that describe the retired packages.
  */
-export function HomePage({
-  entries,
-  posts,
-  services: servicesData,
-}: {
-  entries: ProjectEntry[]
-  posts: PublicPostSummary[]
-  services: HomeServicesData
-}) {
+export function HomePage({ entries, posts }: { entries: ProjectEntry[]; posts: PublicPostSummary[] }) {
   const { language } = useLanguage()
-  const { home, work, faq, blog } = getContent(language)
+  const { landing, work, blog } = getContent(language)
 
   return (
     <>
-      <HeroSection copy={home.hero} />
-      {homeServicesView(servicesData) === 'v2' ? (
-        <HomeServicesV2 copy={home.services} items={servicesData.items} language={language} />
+      <HeroSection copy={landing.hero} build={landing.build.items} />
+      <HonestBand copy={landing.honest} />
+      <BuildSection copy={landing.build} />
+      {entries.length > 0 ? (
+        <WorkSection copy={landing.work} work={work} language={language} entries={entries} />
       ) : null}
-      <WorkSection copy={home.work} work={work} language={language} entries={entries} />
-      <ProcessSection copy={home.process} />
-      <BookingBand />
-      <BlogSection blog={blog} language={language} posts={posts} />
-      <HomeFaqSection copy={faq} />
-      <CtaBand
-        title={home.cta.title}
-        body={home.cta.body}
-        button={home.cta.button}
-        alt={home.cta.alt}
-      />
+      <PriceSection copy={landing.price} />
+      <ProcessSection copy={landing.process} />
+      <BookingBand id="termin" />
+      <LandingFaqSection copy={landing.faq} />
+      <BlogSection blog={blog} copy={landing.blog} language={language} posts={posts} />
+      <ContactSection copy={landing.contact} />
     </>
   )
 }

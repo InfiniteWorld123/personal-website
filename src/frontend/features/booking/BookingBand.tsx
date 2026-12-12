@@ -20,7 +20,7 @@ import { useNextSlots } from './use-next-slots'
  * stands, with the plain button — an empty calendar is not a reason to hide
  * the invitation.
  */
-export function BookingBand() {
+export function BookingBand({ id }: { id?: string } = {}) {
   const { language } = useLanguage()
   const entry = getBookingEntryCopy(language)
   const { type, timezone, slots } = useNextSlots(3)
@@ -31,7 +31,7 @@ export function BookingBand() {
   if (!type) return null
 
   return (
-    <section ref={ref} data-reveal-scope="" className="py-section lg:py-section-lg">
+    <section id={id} ref={ref} data-reveal-scope="" className="py-section lg:py-section-lg">
       <Container>
         <div className="booking-band grid gap-8 rounded-[1.9rem] p-7 sm:p-10 lg:grid-cols-[1.2fr_auto] lg:items-center">
           <div className="flex max-w-xl flex-col">

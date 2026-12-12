@@ -1,14 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { getContent } from '#/frontend/content'
-import { defaultLanguage, isLanguage } from '#/frontend/i18n/language'
-import { buildHead } from '#/frontend/lib/seo'
-import { StackPage } from '#/frontend/pages/public/stack/StackPage'
+import { toLanding } from '#/frontend/lib/landing-redirect'
 
+/** Replaced by the one-page landing (`docs/v2/landing.md`): a permanent move to the home page. */
 export const Route = createFileRoute('/$lang/stack')({
-  head: ({ params }) => {
-    const language = isLanguage(params.lang) ? params.lang : defaultLanguage
-    const { meta } = getContent(language).stack
-    return buildHead({ language, path: '/stack', ...meta })
+  beforeLoad: ({ params }) => {
+    throw toLanding(params.lang)
   },
-  component: StackPage,
 })

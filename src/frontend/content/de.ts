@@ -1,5 +1,6 @@
 import { industriesDe } from './industries.de'
 import type { SiteContent } from './types'
+import { landingDe } from './landing.de'
 
 export const de: SiteContent = {
   industries: industriesDe,
@@ -34,6 +35,7 @@ export const de: SiteContent = {
     },
   },
 
+  landing: landingDe,
   home: {
     meta: {
       title: 'Yaman Warda · Web- und Softwareentwickler aus Erfurt',

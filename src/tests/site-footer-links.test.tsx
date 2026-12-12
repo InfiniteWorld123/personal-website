@@ -4,13 +4,18 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 
 /**
- * The footer's contact column (approved 27 Sep 2026, `1A 2A 3A`): the owner's
- * profile links in the owner's order, each an icon and its name, hidden ones
- * left out, under the heading "Kontakt".
+ * The one-page landing's footer (`docs/v2/landing.md`, 12 Dec 2026): the
+ * owner's profile links in the owner's order as round icon buttons, hidden
+ * ones left out, then the e-mail; Blog and Work as the only page links; and
+ * no phone number, even when one is saved.
  */
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ children, className }: { children: ReactNode; className?: string }) => <a className={className}>{children}</a>,
+  Link: ({ children, className, to }: { children: ReactNode; className?: string; to?: string }) => (
+    <a className={className} data-to={to}>
+      {children}
+    </a>
+  ),
 }))
 
 vi.mock('#/frontend/i18n/language-provider', () => ({ useLanguage: () => ({ language: 'de' }) }))
@@ -24,20 +29,23 @@ afterEach(() => {
   applyContentOverrides(emptyOverrides())
 })
 
-// "Kontakt" is also a page link; the column is under the heading of that name.
-const contactColumn = () => screen.getAllByText('Kontakt').find((element) => element.tagName === 'P')!.parentElement!
+const profileColumn = () => screen.getByText('Profile').parentElement!
+const iconNames = () =>
+  within(profileColumn())
+    .getAllByRole('link')
+    .map((link) => link.getAttribute('aria-label'))
+    .filter((name) => name !== null)
 
-describe('the footer’s contact column', () => {
-  it('shows the email and the release links, each with an icon', () => {
+describe('the footer', () => {
+  it('shows the release profile links and the e-mail, each as an icon button', () => {
     render(<SiteFooter copy={content.de.shell} />)
 
-    const column = contactColumn()
-    const links = within(column).getAllByRole('link')
+    expect(iconNames()).toEqual(['GitHub', 'LinkedIn', 'info@yamanwarda.de'])
 
-    expect(links.map((link) => link.textContent)).toEqual(['info@yamanwarda.de', 'GitHub', 'LinkedIn'])
-    for (const link of links) expect(link.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
-    expect(links[1].getAttribute('href')).toBe('https://github.com/InfiniteWorld123')
-    expect(links[1].getAttribute('rel')).toBe('me noreferrer')
+    const github = within(profileColumn()).getByRole('link', { name: 'GitHub' })
+    expect(github.getAttribute('href')).toBe('https://github.com/InfiniteWorld123')
+    expect(github.getAttribute('rel')).toBe('me noreferrer')
+    expect(github.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
   })
 
   it('follows the owner’s saved list: order, names, and hidden links left out', () => {
@@ -53,7 +61,22 @@ describe('the footer’s contact column', () => {
     })
     render(<SiteFooter copy={content.de.shell} />)
 
-    const names = within(contactColumn()).getAllByRole('link').map((link) => link.textContent)
-    expect(names).toEqual(['info@yamanwarda.de', 'Instagram', 'example.org'])
+    expect(iconNames()).toEqual(['Instagram', 'example.org', 'info@yamanwarda.de'])
+  })
+
+  it('never shows a phone number, even when one is saved', () => {
+    applyContentOverrides({ ...emptyOverrides(), shared: { 'site.phone': '+49 170 000' } })
+    const { container } = render(<SiteFooter copy={content.de.shell} />)
+
+    expect(container.querySelector('a[href^="tel:"]')).toBeNull()
+    expect(container.textContent).not.toContain('+49 170 000')
+  })
+
+  it('links only to the pages that still exist on their own', () => {
+    render(<SiteFooter copy={content.de.shell} />)
+
+    // The mocked router link has no address, so it is found as an element, not by role.
+    const pages = Array.from(screen.getByRole('navigation', { name: 'Seiten' }).querySelectorAll('a'))
+    expect(pages.map((link) => link.getAttribute('data-to'))).toEqual(['/$lang/blog', '/$lang/work'])
   })
 })

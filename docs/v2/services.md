@@ -147,6 +147,10 @@ The owner asked for the two fixed-price packages ("Gefunden werden", "Vertrauen 
 - **Not changed.** The service detail page, the homepage cards (they show no price), the sitemap and the public AI assistant's knowledge. The assistant therefore does not know the instalment and rent prices yet.
 - **Putting it live.** In this order, each by the owner: `bun run db2:migrate` (adds the four columns; applies every pending migration), the deploy, then `bun run db2:services:seed-plans`. The seed fills the plans of the two live packages in the draft **and** the live version (99 € × 12 and 34,99 € rent; 149 € × 12 and 49,99 € rent; prices untouched), only where they are empty, and leaves any other pending edit pending. The migration must come **before** the deploy: the new code reads the new columns, and a public page deployed before them would fail. Between the deploy and the seed the page shows no tabs, so the seed can follow without a visible gap.
 
+### Packages retired in favour of on-request pricing — 12 Dec 2026, owner's decision (**built and published 12 Dec 2026**)
+
+The owner decided to drop the two fixed-price packages and show one anchor for a website only (buy from 1.000 €, rent from 35 € / month), everything else on request, on a single landing page that replaces `/services`. The decisions, what was built and what is still open are in `docs/v2/landing.md`. The public `/services` pages now move to the home page; the Dashboard's Services module above is unchanged and its packages are no longer shown publicly.
+
 ## Purpose and boundaries
 
 Manage the services Yaman Warda offers from `/dashboard/services`, and show selected published services on the public site. This is an owner-operated catalogue, not a SaaS marketplace, checkout, subscription billing system, booking system, or lead-management workflow. There is no fixed limit of three services and no predefined service categories. The owner may change the catalogue in a few months without rebuilding unrelated modules.

@@ -69,7 +69,8 @@ describe('published overrides', () => {
     expect(getSite().email).toBe('hallo@yamanwarda.de')
     expect(getSite().phone).toBe('+49 170 000')
     expect(getServicePrices().websites).toBe(1290)
-    expect(getServicePrices().shopify).toBe(2490)
+    // Shopify is on request since the one-page landing (`docs/v2/landing.md`).
+    expect(getServicePrices().shopify).toBeNull()
   })
 
   it('shows no phone number until one is written', () => {

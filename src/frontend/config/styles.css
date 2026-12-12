@@ -2727,3 +2727,130 @@ body.dark::after {
 .dark .time-chip {
   border-color: color-mix(in srgb, var(--foreground) 22%, transparent);
 }
+
+/* ── One-page landing (`docs/v2/landing.md`, 12 Dec 2026) ─────── */
+
+/* The menu jumps to sections; they stop below the floating header, not under it. */
+main section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* "I am a developer, not a salesman": the one full-width colour band. The
+   hero's dot grid carries on in it, in white, fading out from the start
+   side, and a soft light sits in the far corner. */
+.honest-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+  background: linear-gradient(118deg, #1b34b0 0%, #2a4be6 52%, #4a7bff 100%);
+  color: #ffffff;
+}
+
+.honest-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.2) 1px, transparent 1.6px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(70% 120% at 0% 50%, #000, transparent 75%);
+  mask-image: radial-gradient(70% 120% at 0% 50%, #000, transparent 75%);
+}
+
+.honest-band::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block-start: -40%;
+  inset-inline-end: -10%;
+  width: 55%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(140, 190, 255, 0.45), transparent 65%);
+  pointer-events: none;
+}
+
+html[dir="rtl"] .honest-band::before {
+  -webkit-mask-image: radial-gradient(70% 120% at 100% 50%, #000, transparent 75%);
+  mask-image: radial-gradient(70% 120% at 100% 50%, #000, transparent 75%);
+}
+
+.dark .honest-band {
+  background: linear-gradient(118deg, #101c63 0%, #1d38b0 55%, #3463f0 100%);
+}
+
+.honest-band-inner {
+  display: grid;
+  gap: 1.5rem 4rem;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .honest-band-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* The price: the booking band's wash and edge, so the two asks look alike. */
+.price-panel {
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 60%),
+    color-mix(in srgb, var(--card) 92%, var(--background));
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+html[dir="rtl"] .price-panel {
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 60%),
+    color-mix(in srgb, var(--card) 92%, var(--background));
+}
+
+.dark .price-panel {
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.price-rent {
+  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+}
+
+.price-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-top: 0.15rem;
+  border-radius: 999px;
+  background: linear-gradient(140deg, #2f56ff, #59a7ff);
+  color: #ffffff;
+  box-shadow: 0 6px 16px var(--glow);
+}
+
+/* On the blue band the headline's last word keeps its italic but turns pale,
+   so it stays readable against the gradient instead of blue on blue. */
+.honest-band .split-word:last-child:not(:first-child) .split-word-inner {
+  color: #cfe0ff;
+}
+
+/* The landing's contact: heading and the other ways on the start side, the
+   form beside them; on a phone the form follows the heading directly. */
+.landing-contact {
+  grid-template-areas:
+    'intro form'
+    'other form';
+  grid-template-rows: auto 1fr;
+  row-gap: 2rem;
+}
+
+.landing-contact-intro { grid-area: intro; min-width: 0; }
+.landing-contact-other { grid-area: other; min-width: 0; }
+.landing-contact-form { grid-area: form; }
+
+@media (max-width: 1023px) {
+  .landing-contact {
+    grid-template-areas: 'intro' 'form' 'other';
+    grid-template-rows: none;
+  }
+}

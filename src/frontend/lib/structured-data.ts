@@ -1,5 +1,5 @@
 import type { PublicServiceCard } from '#/backend2/contracts/service.contract'
-import { getContent, getServicePrices, getSite, serviceOrder, site } from '#/frontend/content'
+import { getContent, getSite, site } from '#/frontend/content'
 import { PLAN_WORDS } from '#/frontend/features/services/service-display'
 import { type Language, languages, localeFor } from '#/frontend/i18n/language'
 import { absolute, pageUrl, socialCard } from './url'
@@ -124,45 +124,57 @@ const spokenLanguages = languages.map((language) => localeFor(language))
  */
 const AREA_SERVED = [{ '@type': 'Country', name: 'Germany' }, 'Worldwide (remote)']
 
-const priceRange = () => {
-  const prices = getServicePrices()
-  const amounts = serviceOrder.map((slug) => prices[slug]).filter((amount) => amount !== null)
-  return `€${Math.min(...amounts)}–€${Math.max(...amounts)}`
-}
+/**
+ * The one price the site names (`docs/v2/landing.md`): a website from
+ * 1.000 €, or to rent from 35 € a month. Everything else is priced on request
+ * and carries no number here either.
+ */
+const WEBSITE_FROM_EUR = 1000
+const WEBSITE_RENT_FROM_EUR = 35
+
+const priceRange = () => `€${WEBSITE_FROM_EUR}+`
 
 /**
- * One `Offer` per published service, priced as a starting price, not a fixed
- * one — and without a price where the price is given on request.
+ * One `Offer` per kind of work on the one-page landing, all pointing at its
+ * "what I build" section. Only the website has a starting price — to buy and
+ * to rent; a system and a platform of one's own are on request.
  */
 const offers = (language: Language) => {
-  const { items } = getContent(language).services
-  const prices = getServicePrices()
+  const { landing } = getContent(language)
+  const url = `${pageUrl(language, '/')}#leistungen`
 
-  return serviceOrder.map((slug) => ({
-    '@type': 'Offer',
-    name: items[slug].name,
-    description: items[slug].short,
-    url: pageUrl(language, '/services'),
-    availability: 'https://schema.org/InStock',
-    ...(prices[slug] === null
-      ? {}
-      : {
-          priceSpecification: {
-            '@type': 'PriceSpecification',
-            minPrice: prices[slug],
-            priceCurrency: 'EUR',
-          },
-        }),
-    itemOffered: {
+  return landing.build.items.flatMap((item, index) => {
+    const itemOffered = {
       '@type': 'Service',
-      name: items[slug].name,
-      description: items[slug].promise,
-      serviceType: items[slug].name,
+      name: item.name,
+      description: item.body,
+      serviceType: item.name,
       provider: { '@id': BUSINESS },
       areaServed: AREA_SERVED,
       availableLanguage: spokenLanguages,
-    },
-  }))
+    }
+    const offer = { '@type': 'Offer', name: item.name, description: item.body, url, availability: 'https://schema.org/InStock', itemOffered }
+
+    // The first kind of work is the website, the only one with a public price.
+    if (index !== 0) return [offer]
+
+    return [
+      {
+        ...offer,
+        priceSpecification: { '@type': 'PriceSpecification', minPrice: WEBSITE_FROM_EUR, priceCurrency: 'EUR' },
+      },
+      {
+        ...offer,
+        name: `${item.name} (${PLAN_WORDS[language].tabs.mieten})`,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          minPrice: WEBSITE_RENT_FROM_EUR,
+          priceCurrency: 'EUR',
+          unitCode: 'MON',
+        },
+      },
+    ]
+  })
 }
 
 /**
@@ -222,7 +234,7 @@ const siteNodes = (language: Language, packages: StructuredPackage[]) => {
       '@type': 'Person',
       '@id': PERSON,
       name: site.name,
-      url: pageUrl(language, '/about'),
+      url: pageUrl(language, '/'),
       image: absolute(site.heroPortrait),
       email: `mailto:${getSite().email}`,
       jobTitle: home.hero.eyebrow,

@@ -366,10 +366,83 @@ export type IndustriesCopy = {
   pages: Record<IndustryId, IndustryCopy>
 }
 
+/** The sections of the one-page landing that the menu can jump to. */
+export type LandingAnchor = 'leistungen' | 'arbeiten' | 'preis' | 'ablauf' | 'termin' | 'fragen' | 'blog' | 'kontakt'
+
+/**
+ * The one-page landing (`docs/v2/landing.md`, approved 12 Dec 2026).
+ *
+ * Its own branch of the copy, not `home`: the Dashboard has published
+ * overrides on many `home.*` keys (the old packages, "Feste Preise", "Webdesign
+ * aus Erfurt"), and reusing those keys would put the retired wording back on
+ * the new page. Code-only until the release registry deliberately adds it.
+ */
+export type LandingCopy = {
+  meta: PageMeta
+  nav: Array<{ label: string; hash: LandingAnchor }>
+  hero: {
+    /** The small chip above the greeting. */
+    chip: string
+    greeting: string
+    /** Small uppercase line above the display words. */
+    prefix: string
+    /** Words that type in and out before `staticLine`. */
+    typed: string[]
+    staticLine: string
+    /** The page's only <h1>. */
+    headline: string
+    sub: string
+    write: string
+    whatsapp: string
+    book: string
+    /** Shown on the portrait. Only ever set while it is actually true. */
+    availability: string
+  }
+  honest: { title: string; body: string }
+  build: {
+    eyebrow: string
+    title: string
+    sub: string
+    items: Array<{ name: string; body: string; parts: string[] }>
+  }
+  work: { eyebrow: string; title: string; sub: string; all: string }
+  price: {
+    eyebrow: string
+    /** Visually hidden heading; the two price lines are the visible title. */
+    title: string
+    buy: string
+    rent: string
+    rest: string
+    points: string[]
+    ask: string
+  }
+  process: { eyebrow: string; title: string; sub: string; steps: Array<{ title: string; body: string }> }
+  faq: { eyebrow: string; title: string; sub: string; items: Array<{ question: string; answer: string }> }
+  blog: { eyebrow: string; title: string; sub: string; all: string }
+  contact: {
+    eyebrow: string
+    title: string
+    sub: string
+    other: string
+    whatsapp: string
+    email: string
+  }
+  footer: {
+    tagline: string
+    profiles: string
+    pages: string
+    /** The accessible name of the Impressum and Datenschutz row. */
+    legal: string
+    blog: string
+    work: string
+  }
+}
+
 export type SiteContent = {
   shell: ShellCopy
   industries: IndustriesCopy
   home: HomeCopy
+  landing: LandingCopy
   services: ServicesCopy
   about: AboutCopy
   work: WorkCopy

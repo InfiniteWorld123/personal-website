@@ -78,11 +78,11 @@ describe('site content', () => {
     }
   })
 
-  it('states the published starting prices: packages from 999 €, software on request', () => {
-    expect(servicePrices).toEqual({ websites: 999, shopify: 2490, software: null })
-    expect(content.de.services.items.websites.price).toBe('ab 999 €')
-    expect(content.en.services.items.shopify.price).toBe('from €2,490')
-    expect(content.ar.services.items.software.price).toBe('السعر عند الطلب')
+  it('states the one public price: a website from 1.000 €, the rest on request', () => {
+    expect(servicePrices).toEqual({ websites: 1000, shopify: null, software: null })
+    expect(content.de.landing.price.buy).toBe('Eine Website ab 1.000\u00a0€.')
+    expect(content.en.landing.price.rent).toBe('Or rent it from €35 a month.')
+    expect(content.ar.landing.price.buy).toBe('موقع من 1.000\u00a0يورو.')
   })
 })
 

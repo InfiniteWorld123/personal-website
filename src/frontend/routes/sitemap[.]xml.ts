@@ -1,16 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { site } from '#/frontend/content/site'
 import { fetchPublishedPostSlugs } from '#/frontend/features/blog/server/published-posts'
-import { fetchPublishedServiceSlugs } from '#/frontend/features/services-public/server/published-services'
 import { fetchPublishedProjectSlugs } from '#/frontend/features/work/server/published-projects'
-import { INDUSTRY_LANGUAGES, industryPaths } from '#/frontend/features/industries/industries'
 import { type Language, defaultLanguage, languages } from '#/frontend/i18n/language'
 import { publicPath } from '#/frontend/lib/seo'
 
 // `/booking` is the page the whole site points at, and it was the only public
 // page the sitemap did not declare — found late and re-crawled least often,
 // which is the opposite of what a page meant to fill a calendar needs.
-const staticPaths = ['/', '/services', '/work', '/blog', '/about', '/faq', '/stack', '/booking', '/contact', '/impressum', '/datenschutz']
+// Services, About, FAQ, Stack, Contact and the "Webdesign Erfurt" pages are
+// sections of the one-page landing now and answer with a permanent move
+// (`docs/v2/landing.md`); a sitemap lists only pages that answer 200.
+const staticPaths = ['/', '/work', '/blog', '/booking', '/impressum', '/datenschutz']
 
 const escapeXml = (value: string) => value.replaceAll('&', '&amp;')
 
@@ -41,13 +42,9 @@ export const buildSitemap = (pages: SitemapPage[]) => {
 }
 
 /**
- * Every page in every language, plus the industry pages in the languages they
- * are translated into.
+ * Every page in every language.
  */
-export const sitemapPages = (paths: string[]): SitemapPage[] => [
-  ...paths.map((path) => ({ path, languages })),
-  ...industryPaths().map((path) => ({ path, languages: INDUSTRY_LANGUAGES })),
-]
+export const sitemapPages = (paths: string[]): SitemapPage[] => paths.map((path) => ({ path, languages }))
 
 export const Route = createFileRoute('/sitemap.xml')({
   server: {
@@ -56,15 +53,10 @@ export const Route = createFileRoute('/sitemap.xml')({
         // Only published work is listed: an unpublished project or post
         // answers 404, and a sitemap that points at 404s is worse than a
         // shorter sitemap.
-        const [projectSlugs, postSlugs, serviceSlugs] = await Promise.all([
-          fetchPublishedProjectSlugs(),
-          fetchPublishedPostSlugs(),
-          fetchPublishedServiceSlugs(),
-        ])
+        const [projectSlugs, postSlugs] = await Promise.all([fetchPublishedProjectSlugs(), fetchPublishedPostSlugs()])
 
         const paths = [
           ...staticPaths,
-          ...serviceSlugs.map((slug) => `/services/${slug}`),
           ...projectSlugs.map((slug) => `/work/${slug}`),
           ...postSlugs.map((slug) => `/blog/${slug}`),
         ]

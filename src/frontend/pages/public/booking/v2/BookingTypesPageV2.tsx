@@ -63,7 +63,7 @@ export function BookingTypesPageV2() {
 
         <p className="text-foreground/55 text-sm">
           {entry.toContact.question}{' '}
-          <Link to="/$lang/contact" params={{ lang: language }} className="link-underline-slide text-primary font-semibold">
+          <Link to="/$lang" params={{ lang: language }} hash="kontakt" className="link-underline-slide text-primary font-semibold">
             {entry.toContact.link}
           </Link>
         </p>

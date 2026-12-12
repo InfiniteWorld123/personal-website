@@ -1,15 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { getContent } from '#/frontend/content'
-import { industryHead } from '#/frontend/features/industries/industry-head'
-import { defaultLanguage, isLanguage } from '#/frontend/i18n/language'
-import { IndustriesHubPage } from '#/frontend/pages/public/industries/IndustryPages'
+import { toLanding } from '#/frontend/lib/landing-redirect'
 
-/** The hub of the industry landing pages (owner brief, 29 Sep 2026). */
+/** Replaced by the one-page landing (`docs/v2/landing.md`): a permanent move to the home page. */
 export const Route = createFileRoute('/$lang/webdesign-erfurt/')({
-  head: ({ params }) => {
-    const language = isLanguage(params.lang) ? params.lang : defaultLanguage
-    const { industries } = getContent(language)
-    return industryHead(language, industries.hub.meta, undefined)
+  beforeLoad: ({ params }) => {
+    throw toLanding(params.lang)
   },
-  component: IndustriesHubPage,
 })

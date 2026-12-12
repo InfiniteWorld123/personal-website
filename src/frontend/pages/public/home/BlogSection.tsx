@@ -17,10 +17,13 @@ const HOME_POST_COUNT = 3
  */
 export function BlogSection({
   blog,
+  copy = blog.home,
   language,
   posts,
 }: {
   blog: BlogCopy
+  /** The heading above the posts; the blog's own home copy unless the page brings its own. */
+  copy?: BlogCopy['home']
   language: Language
   posts: PublicPostSummary[]
 }) {
@@ -31,13 +34,13 @@ export function BlogSection({
       <Container className="flex flex-col gap-10">
         <div className="section-heading-row">
           <SectionHeading
-            eyebrow={blog.home.eyebrow}
-            title={blog.home.title}
-            sub={blog.home.sub}
+            eyebrow={copy.eyebrow}
+            title={copy.title}
+            sub={copy.sub}
           />
           <Button asChild variant="outline" className="rounded-full px-5">
             <Link to="/$lang/blog" params={{ lang: language }} search={{}}>
-              {blog.home.all}
+              {copy.all}
               <ArrowRight className="btn-arrow rtl:-scale-x-100" />
             </Link>
           </Button>
