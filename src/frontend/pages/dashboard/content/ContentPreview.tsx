@@ -113,7 +113,97 @@ export function ContentPreview({
 
   const body: ReactNode[] = []
 
-  if (page === 'home') {
+  if (page === 'landing') {
+    const typed = read('landing.hero.typed[]')
+    const Heading = ({ p }: { p: string }) => (
+      <>
+        <T k={`landing.${p}.eyebrow`} className="cvs-chip" />
+        <T k={`landing.${p}.title`} className="cvs-title cvs-title-md" as="h2" />
+        <T k={`landing.${p}.sub`} className="cvs-soft" as="p" />
+      </>
+    )
+    body.push(
+      <div key="hero" className="cvs-stack">
+        <T k="landing.hero.chip" className="cvs-chip" />
+        <T k="landing.hero.greeting" className="cvs-h3" as="p" />
+        <T k="landing.hero.prefix" className="cvs-small" as="p" />
+        <p className="cvs-title cvs-title-lg">
+          <span className="cvs-typed">{typed && isTextList(typed.value) ? typed.value[0] : ''}</span> <T k="landing.hero.staticLine" />
+        </p>
+        <T k="landing.hero.headline" className="cvs-h3" as="h1" />
+        <T k="landing.hero.sub" className="cvs-soft" as="p" />
+        <div className="cvs-btns">
+          <T k="landing.hero.write" className="cvs-btn cvs-btn-primary" />
+          <T k="landing.hero.whatsapp" className="cvs-btn cvs-btn-outline" />
+          <T k="landing.hero.book" className="cvs-btn cvs-btn-outline" />
+        </div>
+        <span className="cvs-small">WhatsApp shows only when a WhatsApp link is saved under Site facts; otherwise the booking button takes its place.</span>
+        <T k="landing.hero.availability" className="cvs-small" as="p" />
+      </div>,
+      <div key="honest" className="cvs-card">
+        <T k="landing.honest.title" className="cvs-title cvs-title-md" as="h2" />
+        <T k="landing.honest.body" className="cvs-soft" as="p" />
+      </div>,
+      <div key="build" className="cvs-stack">
+        <Heading p="build" />
+        <div className="cvs-grid">
+          {numbered('landing.build.items', 'name').map((index) => (
+            <div key={index} className="cvs-card">
+              <T k={`landing.build.items.${index}.name`} className="cvs-h3" />
+              <T k={`landing.build.items.${index}.body`} className="cvs-soft" />
+              <L k={`landing.build.items.${index}.parts[]`} />
+            </div>
+          ))}
+        </div>
+      </div>,
+      <div key="work" className="cvs-stack">
+        <Heading p="work" />
+        <span className="cvs-small">Your projects from Projects appear here.</span>
+      </div>,
+      <div key="price" className="cvs-card">
+        <T k="landing.price.eyebrow" className="cvs-chip" />
+        <T k="landing.price.buy" className="cvs-title cvs-title-md" as="p" />
+        <T k="landing.price.rent" className="cvs-h3" as="p" />
+        <T k="landing.price.rest" className="cvs-soft" as="p" />
+        <L k="landing.price.points[]" />
+        <div className="cvs-btns"><T k="landing.price.ask" className="cvs-btn cvs-btn-primary" /></div>
+      </div>,
+      <div key="process" className="cvs-stack">
+        <Heading p="process" />
+        <div className="cvs-grid">
+          {numbered('landing.process.steps', 'title').map((index) => (
+            <div key={index} className="cvs-card">
+              <T k={`landing.process.steps.${index}.title`} className="cvs-h3" />
+              <T k={`landing.process.steps.${index}.body`} className="cvs-soft" />
+            </div>
+          ))}
+        </div>
+      </div>,
+      <div key="faq" className="cvs-stack">
+        <Heading p="faq" />
+        {numbered('landing.faq.items', 'question').map((index) => (
+          <div key={index} className="cvs-faq">
+            <T k={`landing.faq.items.${index}.question`} className="cvs-h3" />
+            <T k={`landing.faq.items.${index}.answer`} className="cvs-soft" />
+          </div>
+        ))}
+      </div>,
+      <div key="blog" className="cvs-stack">
+        <Heading p="blog" />
+        <span className="cvs-small">Your three newest posts appear here.</span>
+      </div>,
+      <div key="contact" className="cvs-stack">
+        <Heading p="contact" />
+        <span className="cvs-small">The contact form appears here.</span>
+        <T k="landing.contact.other" className="cvs-h3" as="p" />
+        <div className="cvs-btns"><T k="landing.contact.whatsapp" className="cvs-btn cvs-btn-outline" /></div>
+      </div>,
+      <div key="footer" className="cvs-card">
+        <T k="landing.footer.tagline" className="cvs-soft" as="p" />
+      </div>,
+      <Serp key="serp" base="landing" path="" />,
+    )
+  } else if (page === 'home') {
     const typed = read('home.hero.typed[]')
     body.push(
       <div key="hero" className="cvs-stack">
@@ -214,24 +304,16 @@ export function ContentPreview({
     body.push(<Serp key="serp" base="faq" path="/faq" />)
   } else if (page === 'site' || page === 'shell') {
     body.push(
-      <span key="note" className="cvs-small">The footer on every page, and your details on the contact page</span>,
+      <span key="note" className="cvs-small">The footer on every page</span>,
       <div key="footer" className="cvs-card">
-        <T k="shell.footer.tagline" className="cvs-soft" as="p" />
+        <T k="landing.footer.tagline" className="cvs-soft" as="p" />
         <div className="cvs-row">
-          <T k="shell.footer.location" />
           <T k="site.email" />
-          <T k="site.phone" />
         </div>
         <div className="cvs-row" dir="ltr">
           <Links />
         </div>
         <T k="shell.footer.builtWith" className="cvs-small" as="p" />
-      </div>,
-      <div key="contact" className="cvs-card">
-        <T k="contact.aside.emailLabel" className="cvs-h3" />
-        <T k="site.email" />
-        <T k="contact.aside.locationLabel" className="cvs-h3" />
-        <T k="site.city" />
       </div>,
     )
   } else if (page === 'notFound') {
@@ -276,7 +358,7 @@ export function ContentPreview({
       <div className="cvs-bar">
         <span className="cvs-logo" aria-hidden="true" />
         <span className="cvs-bar-name">Yaman Warda</span>
-        <T k="shell.cta" className="cvs-btn cvs-btn-primary" />
+        <T k="landing.hero.write" className="cvs-btn cvs-btn-primary" />
       </div>
       <div className="cvs-wrap">{body}</div>
     </div>

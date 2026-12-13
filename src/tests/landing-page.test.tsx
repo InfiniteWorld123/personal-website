@@ -117,6 +117,22 @@ describe('the one-page landing', () => {
     expect(container.textContent).toContain(content.de.landing.hero.sub)
   })
 
+  it('shows the wording the owner saved in Dashboard → Content', () => {
+    applyContentOverrides({
+      ...emptyOverrides(),
+      de: {
+        'landing.hero.headline': 'Ich baue, was du brauchst.',
+        'landing.price.points[]': ['Ein Punkt von mir.'],
+        'landing.faq.items.0.question': 'Eine eigene Frage?',
+      },
+    })
+    const { container } = renderPage()
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Ich baue, was du brauchst.')
+    expect(document.getElementById('preis')!.textContent).toContain('Ein Punkt von mir.')
+    expect(container.textContent).toContain('Eine eigene Frage?')
+  })
+
   it('names the one price and leaves everything else to a conversation', () => {
     renderPage()
     const price = document.getElementById('preis')!

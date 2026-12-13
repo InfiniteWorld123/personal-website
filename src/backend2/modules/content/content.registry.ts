@@ -37,13 +37,91 @@ type Entry = readonly [key: string, kind: ContentKind]
 
 const COPY: readonly Entry[] = [
 
-  // shell
-  ['shell.cta', 'text'],
-  ['shell.footer.tagline', 'longText'],
-  ['shell.footer.location', 'text'],
-  ['shell.footer.email', 'text'],
-  ['shell.footer.links', 'text'],
+  // landing: the one-page home since 12 Dec 2026 (`docs/v2/landing.md`).
+  // Menu labels, the footer's small headings and the hidden price heading stay
+  // code-only, like every other label bound to a route or read only aloud.
+  ['landing.meta.title', 'text'],
+  ['landing.meta.description', 'longText'],
+  ['landing.hero.chip', 'text'],
+  ['landing.hero.greeting', 'text'],
+  ['landing.hero.prefix', 'text'],
+  ['landing.hero.typed[]', 'list'],
+  ['landing.hero.staticLine', 'text'],
+  ['landing.hero.headline', 'text'],
+  ['landing.hero.sub', 'longText'],
+  ['landing.hero.write', 'text'],
+  ['landing.hero.whatsapp', 'text'],
+  ['landing.hero.book', 'text'],
+  ['landing.hero.availability', 'text'],
+  ['landing.honest.title', 'text'],
+  ['landing.honest.body', 'longText'],
+  ['landing.build.eyebrow', 'text'],
+  ['landing.build.title', 'text'],
+  ['landing.build.sub', 'longText'],
+  ['landing.build.items.0.name', 'text'],
+  ['landing.build.items.0.body', 'longText'],
+  ['landing.build.items.0.parts[]', 'list'],
+  ['landing.build.items.1.name', 'text'],
+  ['landing.build.items.1.body', 'longText'],
+  ['landing.build.items.1.parts[]', 'list'],
+  ['landing.build.items.2.name', 'text'],
+  ['landing.build.items.2.body', 'longText'],
+  ['landing.build.items.2.parts[]', 'list'],
+  ['landing.work.eyebrow', 'text'],
+  ['landing.work.title', 'text'],
+  ['landing.work.sub', 'longText'],
+  ['landing.price.eyebrow', 'text'],
+  ['landing.price.buy', 'text'],
+  ['landing.price.rent', 'text'],
+  ['landing.price.rest', 'longText'],
+  ['landing.price.points[]', 'list'],
+  ['landing.price.ask', 'text'],
+  ['landing.process.eyebrow', 'text'],
+  ['landing.process.title', 'text'],
+  ['landing.process.sub', 'longText'],
+  ['landing.process.steps.0.title', 'text'],
+  ['landing.process.steps.0.body', 'longText'],
+  ['landing.process.steps.1.title', 'text'],
+  ['landing.process.steps.1.body', 'longText'],
+  ['landing.process.steps.2.title', 'text'],
+  ['landing.process.steps.2.body', 'longText'],
+  ['landing.process.steps.3.title', 'text'],
+  ['landing.process.steps.3.body', 'longText'],
+  ['landing.faq.eyebrow', 'text'],
+  ['landing.faq.title', 'text'],
+  ['landing.faq.sub', 'longText'],
+  ['landing.faq.items.0.question', 'text'],
+  ['landing.faq.items.0.answer', 'longText'],
+  ['landing.faq.items.1.question', 'text'],
+  ['landing.faq.items.1.answer', 'longText'],
+  ['landing.faq.items.2.question', 'text'],
+  ['landing.faq.items.2.answer', 'longText'],
+  ['landing.faq.items.3.question', 'text'],
+  ['landing.faq.items.3.answer', 'longText'],
+  ['landing.faq.items.4.question', 'text'],
+  ['landing.faq.items.4.answer', 'longText'],
+  ['landing.faq.items.5.question', 'text'],
+  ['landing.faq.items.5.answer', 'longText'],
+  ['landing.blog.eyebrow', 'text'],
+  ['landing.blog.title', 'text'],
+  ['landing.blog.sub', 'longText'],
+  ['landing.contact.eyebrow', 'text'],
+  ['landing.contact.title', 'text'],
+  ['landing.contact.sub', 'longText'],
+  ['landing.contact.other', 'text'],
+  ['landing.contact.whatsapp', 'text'],
+  ['landing.footer.tagline', 'longText'],
+
+  // shell. The header button, the old footer tagline, location, e-mail label
+  // and link heading left on 12 Dec 2026: the new header and footer read the
+  // landing copy, so those five no longer appear anywhere. Saved wording for
+  // them stays in the database, unused.
   ['shell.footer.builtWith', 'longText'],
+
+  // home, services, about, contact, faq, stack and industries below were
+  // replaced by the landing on 12 Dec 2026 and now move to it. They stay
+  // editable, named "not shown" in the editor, until the owner decides to
+  // remove them.
 
   // home
   ['home.meta.title', 'text'],
@@ -196,9 +274,6 @@ const COPY: readonly Entry[] = [
   ['blog.eyebrow', 'text'],
   ['blog.title', 'text'],
   ['blog.intro', 'longText'],
-  ['blog.home.eyebrow', 'text'],
-  ['blog.home.title', 'text'],
-  ['blog.home.sub', 'longText'],
 
   // contact
   ['contact.meta.title', 'text'],
@@ -420,21 +495,26 @@ const FACTS: ReadonlyArray<{ key: string; kind: ContentKind; format: ContentForm
   { key: 'site.links', kind: 'links', format: 'url', optional: true },
 ]
 
-/** The editor's page order; `site` last because it is not a page. */
+/**
+ * The editor's page order: the pages a visitor can open, then `site` (not a
+ * page), then the pages the landing replaced on 12 Dec 2026, which are no
+ * longer shown.
+ */
 export const CONTENT_PAGES = [
-  'home',
-  'services',
-  'industries',
+  'landing',
   'work',
-  'about',
   'blog',
-  'faq',
-  'contact',
-  'stack',
   'legal',
   'shell',
   'notFound',
   'site',
+  'home',
+  'services',
+  'industries',
+  'about',
+  'faq',
+  'contact',
+  'stack',
 ] as const
 
 /** Search engines cut titles and descriptions at about these lengths. */

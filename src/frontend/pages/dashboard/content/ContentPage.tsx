@@ -53,7 +53,8 @@ export function ContentPage() {
 
   const view = search.view ?? 'editor'
   const language = search.lang ?? 'de'
-  const page = search.page ?? 'home'
+  // The first page the editor offers (the home page) when the address names none.
+  const page = search.page ?? snapshot.data?.pages[0] ?? 'landing'
 
   const [query, setQuery] = useState('')
   const [reviewOnly, setReviewOnly] = useState(false)
@@ -397,7 +398,7 @@ export function ContentPage() {
             <aside className="dash-panel cv-preview" aria-label="Visitor preview">
               <PreviewHead language={language} page={page} />
               <div className="cv-preview-body">
-                <ContentPreview fields={fields} page={multiPage ? 'home' : page} language={language} />
+                <ContentPreview fields={fields} page={multiPage ? (snapshot.data?.pages[0] ?? 'landing') : page} language={language} />
               </div>
             </aside>
           </div>

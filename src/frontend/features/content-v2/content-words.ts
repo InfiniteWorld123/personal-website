@@ -16,23 +16,26 @@ import {
  */
 
 export const PAGE_NAME: Record<string, string> = {
-  home: 'Home',
-  services: 'Services page',
+  landing: 'Home page',
   work: 'Work page',
-  about: 'About',
   blog: 'Blog page',
-  faq: 'FAQ',
-  industries: 'Webdesign Erfurt pages',
-  contact: 'Contact',
-  stack: 'Stack',
   legal: 'Legal',
-  shell: 'Header & footer',
+  shell: 'Footer',
   notFound: 'Page not found',
   site: 'Site facts',
+  // Replaced by the one-page home on 12 Dec 2026: kept, but no visitor sees them.
+  home: 'Old home page (not shown)',
+  services: 'Old services page (not shown)',
+  industries: 'Old Webdesign Erfurt pages (not shown)',
+  about: 'Old About page (not shown)',
+  faq: 'Old FAQ page (not shown)',
+  contact: 'Old Contact page (not shown)',
+  stack: 'Old Stack page (not shown)',
 }
 
 /** The public address each page is previewed at. */
 export const PAGE_PATH: Record<string, string> = {
+  landing: '',
   home: '',
   services: '/services',
   work: '/work',
@@ -82,6 +85,11 @@ const WORDS: Record<string, string> = {
   practices: 'Practices & therapists', trades: 'Trades', card: 'Card on the hub', needs: 'What customers look for',
   local: 'Why local', cardsTitle: 'Cards heading', cardLink: 'Card link', faqTitle: 'Questions heading',
   servicesLink: 'Services link', industriesLink: 'Webdesign Erfurt link',
+  // The one-page home (`landing.*`).
+  chip: 'Small chip on top', write: 'First button (write to me)', whatsapp: 'WhatsApp button',
+  book: 'Booking button', honest: 'Blue band', build: 'What I build', name: 'Name', parts: 'Small tags',
+  price: 'Price', buy: 'Price to buy', rent: 'Price to rent', rest: 'Text under the price', points: 'Points',
+  ask: 'Button', faq: 'Questions', blog: 'Blog', contact: 'Contact', other: 'Title above the other ways',
 }
 
 /** Words that mean something else on the industry pages than elsewhere. */

@@ -522,3 +522,63 @@ describe('All changes', () => {
     expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ search: expect.objectContaining({ hpage: undefined }) }))
   })
 })
+
+/* ======================================================= the one-page home */
+
+describe('the one-page home in the editor', () => {
+  /** The editor as the real registry builds it: every field at its release wording. */
+  const realSnapshot = async (): Promise<ContentSnapshot> => {
+    const registry = await import('#/backend2/modules/content/content.registry')
+
+    return {
+      pages: [...registry.CONTENT_PAGES],
+      reviewCounts: { de: 0, en: 0, ar: 0 },
+      fields: registry.contentRegistry.map((field) => ({
+        ...field,
+        slots: Object.fromEntries(registry.slotsOf(field).map((name) => [name, slot(registry.originalValue(field, name))])),
+      })),
+    }
+  }
+
+  it('opens on the home page, with the replaced pages named as not shown', async () => {
+    api.readContent.mockResolvedValue(await realSnapshot())
+    const { content } = await import('#/frontend/content/base')
+    renderPage()
+
+    const headline = await screen.findByRole('textbox', { name: 'Headline' })
+    expect((headline as HTMLInputElement).value).toBe(content.de.landing.hero.headline)
+    expect(fieldBox('landing.hero.headline')).toBeTruthy()
+    expect(fieldBox('landing.price.buy')).toBeTruthy()
+    expect(fieldBox('landing.faq.items.0.question')).toBeTruthy()
+
+    const preview = screen.getByRole('complementary', { name: 'Visitor preview' })
+    expect(preview.textContent).toContain(content.de.landing.honest.title)
+    expect(preview.textContent).toContain(content.de.landing.price.buy)
+
+    const pageNames = screen.getAllByRole('button').map((button) => button.textContent ?? '')
+    expect(pageNames.find((name) => name.startsWith('Home page'))).toBeTruthy()
+    expect(pageNames.find((name) => name.startsWith('Old services page (not shown)'))).toBeTruthy()
+  })
+
+  it('saves a home page text like any other field', async () => {
+    api.readContent.mockResolvedValue(await realSnapshot())
+    api.saveContentField.mockImplementation(async ({ key, value }: { key: string; value: ContentValue }) => {
+      const field = (await realSnapshot()).fields.find((item) => item.key === key)!
+      return { changed: true, field: { ...field, slots: { ...field.slots, de: { ...field.slots.de!, value, isOriginal: false, revision: 1 } } } }
+    })
+    renderPage()
+
+    const headline = await screen.findByRole('textbox', { name: 'Headline' })
+    fireEvent.change(headline, { target: { value: 'Ich baue, was du brauchst.' } })
+    await leave(headline)
+
+    await waitFor(() => expect(api.saveContentField).toHaveBeenCalledTimes(1))
+    expect(api.saveContentField).toHaveBeenCalledWith({
+      key: 'landing.hero.headline',
+      language: 'de',
+      value: 'Ich baue, was du brauchst.',
+      expectedRevision: 0,
+      legalUnlocked: false,
+    })
+  })
+})

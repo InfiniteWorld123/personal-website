@@ -303,10 +303,10 @@ const postDocuments = async (language: AssistantLanguage): Promise<KnowledgeDocu
  * asks about or (legal) belong on their own page, which the privacy link
  * already points at.
  */
-const CONTENT_PAGES = ['home', 'services', 'work', 'about', 'blog', 'contact', 'stack'] as const
+const CONTENT_PAGES = ['landing', 'home', 'services', 'work', 'about', 'blog', 'contact', 'stack'] as const
 
 const pagePath = (language: AssistantLanguage, page: string): string =>
-  page === 'home' ? `/${language}` : `/${language}/${page}`
+  page === 'home' || page === 'landing' ? `/${language}` : `/${language}/${page}`
 
 const asText = (value: unknown): string =>
   typeof value === 'string' ? value : Array.isArray(value) ? value.filter((v) => typeof v === 'string').join('\n') : ''

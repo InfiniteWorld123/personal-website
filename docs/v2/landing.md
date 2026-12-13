@@ -75,7 +75,7 @@ Options considered and not chosen: three "from" tiers with public prices; no num
 ## What was built (12 Dec 2026)
 
 - The home page is the one-page landing: opening (the site's own typed display line, portrait, dot grid), the blue "developer, not salesman" band, three build cards, the projects from Dashboard → Projects, the price panel, the four process cards, the booking band, six questions, the three newest posts, and the real contact form with booking and e-mail beside it.
-- All its wording lives in `src/frontend/content/landing.{de,en,ar}.ts`, a new `landing` branch of the copy. Not `home.*`: the Dashboard holds saved `home.*` texts with the retired packages, which would otherwise come back. The new wording is code-only for now; the Dashboard's Content editor cannot change it yet.
+- All its wording lives in `src/frontend/content/landing.{de,en,ar}.ts`, a new `landing` branch of the copy. Not `home.*`: the Dashboard holds saved `home.*` texts with the retired packages, which would otherwise come back. Since 13 Dec 2026 the owner edits it in Dashboard → Content → **Home page** (see `docs/v2/content.md`).
 - `/services`, `/services/*`, `/about`, `/faq`, `/stack`, `/contact`, `/webdesign-erfurt` and its industry pages answer with a permanent move (301) to the matching home section (`src/frontend/lib/landing-redirect.ts`). Their page code and copy are still in the repository, unused.
 - The header menu jumps to the sections, and its button is "write to me". The phone menu also has Blog and Work. The footer shows the profile links as icon buttons, Blog, Work and the legal links, and no phone number.
 - The public AI assistant is no longer shown (`PublicShell.tsx`); its code and settings are kept.
@@ -87,7 +87,8 @@ Options considered and not chosen: three "from" tiers with public prices; no num
 - The owner adds his WhatsApp link in Dashboard → Content, or the WhatsApp buttons stay hidden.
 - The three blog posts still talk about Erfurt and the old prices.
 - Dashboard → Services still holds the two packages. Nothing public shows them any more, but the owner may unpublish them (hide, not delete).
-- The Content editor still lists the old pages' fields. Remove them from the registry in a later cleanup, or add the `landing` fields to it so the owner can edit the new page himself.
+- The Content editor still lists the replaced pages, last and named "Old … (not shown)". Removing them from the editor waits for the owner's word; their saved wording stays in the database either way.
+- The price lines are plain text in the editor. Google's structured data takes its numbers from `servicePrices` in `src/frontend/content/site.ts`, so a price change in the editor also needs that number changed in code.
 - The doctor's platform is not in Dashboard → Projects, so the page shows the three projects that are there. Add it there once the owner may name it.
 
 ## Out of scope

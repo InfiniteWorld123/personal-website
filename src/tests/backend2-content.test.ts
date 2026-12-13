@@ -279,8 +279,31 @@ describe('the release registry', () => {
     // and the services page's link to them. 333 since 12 Oct 2026: the three
     // notes under the package cards (what rent includes, the fee for small
     // changes, the tax note); 332 the same day, when the fee note was removed.
-    expect(registry.contentRegistry).toHaveLength(332)
+    // 395 since 12 Dec 2026: the one-page home (71 fields) in, and eight texts
+    // no page shows any more out (the old header button, four footer lines and
+    // the blog heading the old home page used).
+    expect(registry.contentRegistry).toHaveLength(395)
     expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it('lets the owner edit the one-page home, and names the replaced pages last', () => {
+    const landing = keys.filter((key) => key.startsWith('landing.'))
+
+    for (const key of ['landing.hero.headline', 'landing.hero.typed[]', 'landing.price.buy', 'landing.price.points[]', 'landing.build.items.2.parts[]', 'landing.faq.items.5.answer', 'landing.process.steps.3.body', 'landing.footer.tagline']) {
+      expect(landing, key).toContain(key)
+    }
+    // Menu labels and the footer's small headings follow the routes; they stay in code.
+    expect(landing.some((key) => key.startsWith('landing.nav'))).toBe(false)
+    expect(landing).not.toContain('landing.footer.pages')
+    // Texts no page shows any more are not offered.
+    for (const key of ['shell.cta', 'shell.footer.tagline', 'shell.footer.location', 'blog.home.title']) {
+      expect(keys, key).not.toContain(key)
+    }
+
+    expect(registry.CONTENT_PAGES.slice(0, 7)).toEqual(['landing', 'work', 'blog', 'legal', 'shell', 'notFound', 'site'])
+    for (const field of registry.contentRegistry) {
+      expect(registry.CONTENT_PAGES as readonly string[], field.key).toContain(field.page)
+    }
   })
 
   it('writes facts once and copy per language, and marks Legal', () => {
@@ -366,7 +389,7 @@ describe('the editor’s snapshot', () => {
   it('starts on the release wording, at revision 0, with nothing to review', async () => {
     const data = await snapshot()
 
-    expect(data.pages[0]).toBe('home')
+    expect(data.pages[0]).toBe('landing')
     expect(data.fields).toHaveLength(registry.contentRegistry.length)
     expect(data.reviewCounts).toEqual({ de: 0, en: 0, ar: 0 })
 
